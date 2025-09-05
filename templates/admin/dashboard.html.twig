@@ -1,0 +1,123 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Dashboard</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ path('admin_page_new') }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus"></i> New Page
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Pages</h6>
+                            <h2 class="mb-0">{{ stats.totalPages }}</h2>
+                        </div>
+                        <div class="text-primary">
+                            <i class="bi bi-file-text" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Published Pages</h6>
+                            <h2 class="mb-0">{{ stats.publishedPages }}</h2>
+                        </div>
+                        <div class="text-success">
+                            <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-2">Draft Pages</h6>
+                            <h2 class="mb-0">{{ stats.draftPages }}</h2>
+                        </div>
+                        <div class="text-warning">
+                            <i class="bi bi-pencil-square" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Pages -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Recent Pages</h5>
+        </div>
+        <div class="card-body">
+            {% if stats.recentPages|length > 0 %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Status</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for page in stats.recentPages %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ page.title }}</strong><br>
+                                        <small class="text-muted">/{{ page.slug }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ page.status }}">
+                                            {{ page.status|capitalize }}
+                                        </span>
+                                    </td>
+                                    <td>{{ page.updatedAt|date('M d, Y') }}</td>
+                                    <td>
+                                        <a href="{{ path('admin_page_builder', {'id': page.id}) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-brush"></i> Builder
+                                        </a>
+                                        <a href="{{ path('admin_page_edit', {'id': page.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        {% if page.isPublished %}
+                                            <a href="{{ path('app_page', {'slug': page.slug}) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye"></i> View
+                                            </a>
+                                        {% else %}
+                                            <a href="{{ path('admin_page_preview', {'id': page.id}) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-eye"></i> Preview
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted text-center py-3">No pages created yet. <a href="{{ path('admin_page_new') }}">Create your first page</a></p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

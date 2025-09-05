@@ -1,0 +1,21 @@
+{# Image Block Template #}
+{% set data = block.blockData %}
+<section class="image-block-section py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-{{ data.width|default(8) }}">
+                <figure class="figure {% if data.centerAlign|default(false) %}text-center{% endif %}">
+                    <img src="{{ data.imageUrl|default('https://images.unsplash.com/photo-1553440569-bcc63803a83d?w=1200&h=800&fit=crop') }}" 
+                         alt="{{ data.altText|default('Car Image') }}" 
+                         class="figure-img img-fluid rounded {% if data.shadow|default(true) %}shadow{% endif %}">
+                    
+                    {% if data.caption %}
+                        <figcaption class="figure-caption text-center mt-2">
+                            {{ data.caption }}
+                        </figcaption>
+                    {% endif %}
+                </figure>
+            </div>
+        </div>
+    </div>
+</section>

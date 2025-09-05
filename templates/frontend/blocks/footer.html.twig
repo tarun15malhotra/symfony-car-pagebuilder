@@ -1,0 +1,86 @@
+{# Footer Block Template #}
+{% set data = block.blockData %}
+<footer class="bg-dark text-white py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5>{{ data.companyName|default('Car Page Builder') }}</h5>
+                <p class="text-muted">{{ data.companyDescription|default('Creating stunning car showcase pages with our powerful drag-and-drop builder.') }}</p>
+                
+                {% if data.socialLinks is defined and data.socialLinks %}
+                    <div class="social-links">
+                        {% for social in data.socialLinks %}
+                            <a href="{{ social.url }}" class="text-white me-3" title="{{ social.platform }}">
+                                <i class="bi bi-{{ social.icon }}"></i>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="social-links">
+                        <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white me-3"><i class="bi bi-twitter"></i></a>
+                        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    {% set defaultQuickLinks = [
+                        {'label': 'About Us', 'url': '#'},
+                        {'label': 'Our Cars', 'url': '#'},
+                        {'label': 'Services', 'url': '#'},
+                        {'label': 'Contact', 'url': '#'}
+                    ] %}
+                    
+                    {% for link in data.quickLinks|default(defaultQuickLinks) %}
+                        <li class="mb-2">
+                            <a href="{{ link.url }}" class="text-muted text-decoration-none">{{ link.label }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <h5>Contact Info</h5>
+                <ul class="list-unstyled text-muted">
+                    {% if data.address is defined and data.address %}
+                        <li class="mb-2">
+                            <i class="bi bi-geo-alt"></i> {{ data.address }}
+                        </li>
+                    {% endif %}
+                    {% if data.phone is defined and data.phone %}
+                        <li class="mb-2">
+                            <i class="bi bi-telephone"></i> {{ data.phone }}
+                        </li>
+                    {% endif %}
+                    {% if data.email is defined and data.email %}
+                        <li class="mb-2">
+                            <i class="bi bi-envelope"></i> {{ data.email }}
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        
+        <hr class="border-secondary">
+        
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-0 text-muted">{{ data.copyright|default('© 2024 Car Page Builder. All rights reserved.') }}</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                {% set defaultLegalLinks = [
+                    {'label': 'Privacy Policy', 'url': '#'},
+                    {'label': 'Terms of Service', 'url': '#'}
+                ] %}
+                
+                {% for link in data.legalLinks|default(defaultLegalLinks) %}
+                    <a href="{{ link.url }}" class="text-muted text-decoration-none me-3">{{ link.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</footer>

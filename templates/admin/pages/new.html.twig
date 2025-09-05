@@ -1,0 +1,121 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Create New Page{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Create New Page</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{{ path('admin_pages') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Pages
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    {{ form_start(form) }}
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.title) }}
+                        {{ form_widget(form.title) }}
+                        {{ form_errors(form.title) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.slug) }}
+                        {{ form_widget(form.slug) }}
+                        {{ form_help(form.slug) }}
+                        {{ form_errors(form.slug) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.status) }}
+                        {{ form_widget(form.status) }}
+                        {{ form_errors(form.status) }}
+                    </div>
+
+                    <h5 class="mt-4 mb-3">SEO Settings</h5>
+                    
+                    <div class="mb-3">
+                        {{ form_label(form.metaDescription) }}
+                        {{ form_widget(form.metaDescription) }}
+                        {{ form_help(form.metaDescription) }}
+                        {{ form_errors(form.metaDescription) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.metaKeywords) }}
+                        {{ form_widget(form.metaKeywords) }}
+                        {{ form_help(form.metaKeywords) }}
+                        {{ form_errors(form.metaKeywords) }}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Create Page & Open Builder
+                        </button>
+                        <a href="{{ path('admin_pages') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Page Creation Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            Choose a descriptive title that clearly identifies your page
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            Use a URL-friendly slug (lowercase, hyphens, no spaces)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            Keep pages in "Draft" status until you're ready to publish
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            Add meta descriptions for better SEO (search engine optimization)
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            After creating, use the page builder to add content blocks
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-generate slug from title
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleInput = document.getElementById('page_title');
+            const slugInput = document.getElementById('page_slug');
+            
+            titleInput.addEventListener('input', function() {
+                if (!slugInput.value || slugInput.value === generateSlug(titleInput.dataset.previousValue || '')) {
+                    slugInput.value = generateSlug(titleInput.value);
+                }
+                titleInput.dataset.previousValue = titleInput.value;
+            });
+            
+            function generateSlug(text) {
+                return text.toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+        });
+    </script>
+{% endblock %}

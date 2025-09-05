@@ -1,0 +1,19 @@
+{# Text Block Template #}
+{% set data = block.blockData %}
+<section class="text-block-section py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-{{ data.width|default(12) }}">
+                {% if data.title %}
+                    <h2 class="{% if data.centerAlign|default(false) %}text-center{% endif %} mb-3">
+                        {{ data.title }}
+                    </h2>
+                {% endif %}
+                
+                <div class="{% if data.centerAlign|default(false) %}text-center{% endif %}">
+                    {{ data.content|default('<p>Add your text content here. You can include multiple paragraphs, lists, and other HTML elements.</p>')|raw }}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

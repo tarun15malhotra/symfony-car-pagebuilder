@@ -1,0 +1,52 @@
+{# Header Block Template #}
+{% set data = block.blockData %}
+<header class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">
+            {% if data.logo is defined and data.logo %}
+                <img src="{{ data.logo }}" alt="Logo" height="40">
+            {% else %}
+                <i class="bi bi-car-front-fill car-icon"></i> {{ data.brandName|default('Car Page Builder') }}
+            {% endif %}
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav-{{ block.id }}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav-{{ block.id }}">
+            <ul class="navbar-nav ms-auto">
+                {% set defaultLinks = [
+                    {'label': 'Home', 'url': '/'},
+                    {'label': 'About', 'url': '#about'},
+                    {'label': 'Cars', 'url': '#cars'},
+                    {'label': 'Contact', 'url': '#contact'}
+                ] %}
+                
+                {% for link in data.links|default(defaultLinks) %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ link.url }}">{{ link.label }}</a>
+                    </li>
+                {% endfor %}
+                
+                {% if data.showAuthLinks|default(true) %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('admin_dashboard') }}">
+                                <i class="bi bi-gear"></i> Admin
+                            </a>
+                        </li>
+                    {% elseif not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_login') }}">Login</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_logout') }}">Logout</a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</header>

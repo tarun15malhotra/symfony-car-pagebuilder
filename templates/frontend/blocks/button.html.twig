@@ -1,0 +1,16 @@
+{# Button Block Template #}
+{% set data = block.blockData %}
+<section class="button-block-section py-3">
+    <div class="container">
+        <div class="text-{{ data.alignment|default('center') }}">
+            <a href="{{ data.link|default('#') }}" 
+               class="btn btn-{{ data.style|default('primary') }} btn-{{ data.size|default('lg') }}"
+               {% if data.openInNewTab|default(false) %}target="_blank"{% endif %}>
+                {% if data.icon is defined and data.icon %}
+                    <i class="bi bi-{{ data.icon }}"></i>
+                {% endif %}
+                {{ data.text|default('Click Here') }}
+            </a>
+        </div>
+    </div>
+</section>

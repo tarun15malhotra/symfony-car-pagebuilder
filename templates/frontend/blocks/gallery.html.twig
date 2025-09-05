@@ -1,0 +1,41 @@
+{# Gallery Block Template #}
+{% set data = block.blockData %}
+<section class="gallery-section py-5">
+    <div class="container">
+        {% if data.title %}
+            <h2 class="text-center mb-4">{{ data.title|default('Car Gallery') }}</h2>
+        {% endif %}
+        
+        {% if data.subtitle %}
+            <p class="text-center text-muted mb-5">{{ data.subtitle }}</p>
+        {% endif %}
+        
+        <div class="row g-4">
+            {% set defaultImages = [
+                'https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=800&h=600&fit=crop',
+                'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&h=600&fit=crop',
+                'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800&h=600&fit=crop',
+                'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&h=600&fit=crop',
+                'https://images.unsplash.com/photo-1555652736-e92021d28a10?w=800&h=600&fit=crop',
+                'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800&h=600&fit=crop'
+            ] %}
+            
+            {% set images = data.images|default(defaultImages) %}
+            
+            {% for image in images %}
+                <div class="col-md-4 col-sm-6">
+                    <div class="gallery-item">
+                        <a href="{{ image.url|default(image) }}" data-lightbox="car-gallery" data-title="{{ image.caption|default('Car Image ' ~ loop.index) }}">
+                            <img src="{{ image.url|default(image) }}" 
+                                 alt="{{ image.caption|default('Car Image ' ~ loop.index) }}" 
+                                 class="img-fluid rounded shadow-sm">
+                        </a>
+                        {% if image.caption is defined and image.caption %}
+                            <p class="text-center mt-2 text-muted">{{ image.caption }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{{ path('app_home') }}">
+            <i class="bi bi-car-front-fill car-icon"></i> Car Page Builder
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                {% for page in pages %}
+                    {% if loop.index <= 5 %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('app_page', {'slug': page.slug}) }}">{{ page.title }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('admin_dashboard') }}">
+                            <i class="bi bi-gear"></i> Admin
+                        </a>
+                    </li>
+                {% elseif not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_login') }}">Login</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Welcome to Car Page Builder</h1>
+        <p class="lead mb-4">Create stunning car showcase pages with our powerful drag-and-drop builder</p>
+        <div class="d-flex gap-3 justify-content-center">
+            {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+                <a href="{{ path('admin_dashboard') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-speedometer2"></i> Go to Dashboard
+                </a>
+            {% else %}
+                <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-person-plus"></i> Get Started
+                </a>
+                <a href="{{ path('app_login') }}" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Build Amazing Car Pages</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-brush-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
+                    </div>
+                    <h4>Drag & Drop Builder</h4>
+                    <p class="text-muted">Intuitive visual builder with pre-designed car-themed components</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-car-front-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
+                    </div>
+                    <h4>Car-Focused Design</h4>
+                    <p class="text-muted">Beautiful templates and blocks specifically designed for car showcases</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-center">
+                    <div class="feature-icon mb-3">
+                        <i class="bi bi-phone-fill" style="font-size: 3rem; color: var(--primary-color);"></i>
+                    </div>
+                    <h4>Fully Responsive</h4>
+                    <p class="text-muted">Your pages look perfect on all devices - desktop, tablet, and mobile</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pages Section -->
+{% if pages|length > 0 %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Recently Published Pages</h2>
+        <div class="row g-4">
+            {% for page in pages|slice(0, 6) %}
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ page.title }}</h5>
+                            <p class="card-text text-muted">
+                                {{ page.metaDescription|default('Explore this amazing car showcase page built with our page builder.')|slice(0, 100) }}...
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{{ path('app_page', {'slug': page.slug}) }}" class="btn btn-primary btn-sm">
+                                    View Page <i class="bi bi-arrow-right"></i>
+                                </a>
+                                <small class="text-muted">{{ page.publishedAt|date('M d, Y') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="py-5 text-center" style="background: var(--primary-color); color: white;">
+    <div class="container">
+        <h2 class="mb-4">Ready to Build Your Car Showcase?</h2>
+        <p class="lead mb-4">Join thousands of car enthusiasts creating beautiful pages</p>
+        {% if not is_granted('IS_AUTHENTICATED_REMEMBERED') %}
+            <a href="{{ path('app_register') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-rocket-takeoff"></i> Start Building Now
+            </a>
+        {% else %}
+            <a href="{{ path('admin_page_new') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-plus-circle"></i> Create New Page
+            </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-0">© 2024 Car Page Builder. All rights reserved.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="#" class="text-white text-decoration-none me-3">Privacy Policy</a>
+                <a href="#" class="text-white text-decoration-none me-3">Terms of Service</a>
+                <a href="#" class="text-white text-decoration-none">Contact</a>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}

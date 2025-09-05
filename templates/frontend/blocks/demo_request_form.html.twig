@@ -1,0 +1,113 @@
+{# Demo Request Form Block Template #}
+{% set data = block.blockData %}
+<section class="demo-form-section py-5 {% if data.backgroundColor is defined %}bg-{{ data.backgroundColor }}{% endif %}">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">{{ data.title|default('Request a Test Drive') }}</h3>
+                        {% if data.description is defined and data.description %}
+                            <p class="text-center text-muted mb-4">{{ data.description }}</p>
+                        {% endif %}
+                        
+                        <form id="demo-form-{{ block.id }}" class="demo-request-form" data-block-id="{{ block.id }}">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-name-{{ block.id }}" class="form-label">Full Name *</label>
+                                    <input type="text" class="form-control" id="demo-name-{{ block.id }}" name="name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-email-{{ block.id }}" class="form-label">Email Address *</label>
+                                    <input type="email" class="form-control" id="demo-email-{{ block.id }}" name="email" required>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-phone-{{ block.id }}" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="demo-phone-{{ block.id }}" name="phone" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-company-{{ block.id }}" class="form-label">Company</label>
+                                    <input type="text" class="form-control" id="demo-company-{{ block.id }}" name="company">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-date-{{ block.id }}" class="form-label">Preferred Date *</label>
+                                    <input type="date" class="form-control" id="demo-date-{{ block.id }}" name="preferred_date" required min="{{ "now"|date("Y-m-d") }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="demo-time-{{ block.id }}" class="form-label">Preferred Time *</label>
+                                    <select class="form-select" id="demo-time-{{ block.id }}" name="preferred_time" required>
+                                        <option value="">Select a time</option>
+                                        <option value="morning">Morning (9 AM - 12 PM)</option>
+                                        <option value="afternoon">Afternoon (12 PM - 5 PM)</option>
+                                        <option value="evening">Evening (5 PM - 7 PM)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="demo-car-{{ block.id }}" class="form-label">Car Model of Interest</label>
+                                <select class="form-select" id="demo-car-{{ block.id }}" name="car_model">
+                                    <option value="">Select a car model</option>
+                                    {% set carModels = data.carModels|default(['Sedan', 'SUV', 'Sports Car', 'Electric Vehicle', 'Luxury Car']) %}
+                                    {% for model in carModels %}
+                                        <option value="{{ model }}">{{ model }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="demo-message-{{ block.id }}" class="form-label">Additional Comments</label>
+                                <textarea class="form-control" id="demo-message-{{ block.id }}" name="message" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="demo-consent-{{ block.id }}" required>
+                                    <label class="form-check-label" for="demo-consent-{{ block.id }}">
+                                        I agree to be contacted for scheduling the test drive
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-calendar-check"></i> {{ data.buttonText|default('Schedule Test Drive') }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('demo-form-{{ block.id }}').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Client-side validation
+    if (!this.checkValidity()) {
+        e.stopPropagation();
+        this.classList.add('was-validated');
+        return;
+    }
+    
+    // Show success message (in production, this would send to backend)
+    Swal.fire({
+        icon: 'success',
+        title: 'Request Submitted!',
+        text: 'Thank you for your interest! We will contact you soon to confirm your test drive.',
+        confirmButtonColor: '#2563eb'
+    });
+    
+    this.reset();
+    this.classList.remove('was-validated');
+});
+</script>

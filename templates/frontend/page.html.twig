@@ -1,0 +1,171 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page.title }}{% endblock %}
+{% block metaDescription %}{{ page.metaDescription }}{% endblock %}
+{% block metaKeywords %}{{ page.metaKeywords }}{% endblock %}
+
+{% block body %}
+<!-- Preview Banner (if in preview mode) -->
+{% if preview is defined and preview %}
+    <div class="alert alert-warning text-center mb-0 rounded-0">
+        <i class="bi bi-eye"></i> Preview Mode - This page is not yet published
+        <a href="{{ path('admin_page_builder', {'id': page.id}) }}" class="btn btn-sm btn-primary ms-3">
+            <i class="bi bi-brush"></i> Back to Builder
+        </a>
+    </div>
+{% endif %}
+
+<!-- Page Content -->
+<div class="page-content">
+    {% for block in page.pageBlocks %}
+        {% if block.isVisible %}
+            <div class="page-block block-{{ block.blockType }}" 
+                 {% if block.customId %}id="{{ block.customId }}"{% endif %}
+                 {% if block.customClass %}class="{{ block.customClass }}"{% endif %}>
+                
+                {% if block.blockType == 'header' %}
+                    {% include 'frontend/blocks/header.html.twig' with {'block': block, 'page': page} %}
+                
+                {% elseif block.blockType == 'hero_banner' %}
+                    {% include 'frontend/blocks/hero_banner.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'gallery' %}
+                    {% include 'frontend/blocks/gallery.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'footer' %}
+                    {% include 'frontend/blocks/footer.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'contact_form' %}
+                    {% include 'frontend/blocks/contact_form.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'demo_request_form' %}
+                    {% include 'frontend/blocks/demo_request_form.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'newsletter_form' %}
+                    {% include 'frontend/blocks/newsletter_form.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'text' %}
+                    {% include 'frontend/blocks/text.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'image' %}
+                    {% include 'frontend/blocks/image.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'button' %}
+                    {% include 'frontend/blocks/button.html.twig' with {'block': block} %}
+                
+                {% elseif block.blockType == 'spacer' %}
+                    <div style="height: {{ block.blockData.height|default(50) }}px;"></div>
+                
+                {% elseif block.blockType == 'divider' %}
+                    <hr class="my-4" style="border-color: {{ block.blockData.color|default('#dee2e6') }};">
+                
+                {% else %}
+                    <!-- Unknown block type: {{ block.blockType }} -->
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+    
+    {% if page.pageBlocks|length == 0 %}
+        <div class="container py-5">
+            <div class="text-center">
+                <i class="bi bi-exclamation-circle" style="font-size: 3rem; color: #6c757d;"></i>
+                <h3 class="mt-3">This page is empty</h3>
+                <p class="text-muted">No content blocks have been added to this page yet.</p>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_page_builder', {'id': page.id}) }}" class="btn btn-primary">
+                        <i class="bi bi-brush"></i> Open Page Builder
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Default navigation if no header block exists -->
+{% set hasHeader = false %}
+{% for block in page.pageBlocks %}
+    {% if block.blockType == 'header' and block.isVisible %}
+        {% set hasHeader = true %}
+    {% endif %}
+{% endfor %}
+
+{% if not hasHeader %}
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ path('app_home') }}">
+                <i class="bi bi-car-front-fill car-icon"></i> Car Page Builder
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_home') }}">Home</a>
+                    </li>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ path('admin_page_builder', {'id': page.id}) }}">
+                                <i class="bi bi-pencil"></i> Edit Page
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+{% endif %}
+
+<!-- Default footer if no footer block exists -->
+{% set hasFooter = false %}
+{% for block in page.pageBlocks %}
+    {% if block.blockType == 'footer' and block.isVisible %}
+        {% set hasFooter = true %}
+    {% endif %}
+{% endfor %}
+
+{% if not hasFooter %}
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-0">© 2024 Car Page Builder. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="{{ path('app_home') }}" class="text-white text-decoration-none">Home</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+{% endif %}
+
+<style>
+    .page-block {
+        position: relative;
+    }
+    
+    .block-hero_banner {
+        min-height: 400px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    
+    .block-gallery img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 8px;
+        transition: transform 0.3s;
+    }
+    
+    .block-gallery img:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<!-- Lightbox for galleries -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/js/lightbox.min.js"></script>
+{% endblock %}

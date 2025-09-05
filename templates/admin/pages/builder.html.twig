@@ -1,0 +1,402 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page Builder - {{ page.title }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.css">
+    <style>
+        body {
+            background: #f0f2f5;
+        }
+        
+        .builder-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .builder-header {
+            background: #1e293b;
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .builder-sidebar {
+            width: 320px;
+            background: white;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .builder-canvas {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: #f0f2f5;
+        }
+        
+        .builder-canvas-inner {
+            background: white;
+            min-height: 100%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            padding: 2rem;
+        }
+        
+        .block-palette {
+            padding: 1rem;
+        }
+        
+        .block-item {
+            background: white;
+            border: 2px dashed #e5e7eb;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: move;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .block-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .block-item i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: var(--primary-color);
+        }
+        
+        .canvas-block {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            transition: all 0.2s;
+        }
+        
+        .canvas-block:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .canvas-block.sortable-ghost {
+            opacity: 0.5;
+        }
+        
+        .canvas-block.sortable-drag {
+            opacity: 0.8;
+        }
+        
+        .block-controls {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: none;
+        }
+        
+        .canvas-block:hover .block-controls {
+            display: flex;
+            gap: 0.25rem;
+        }
+        
+        .block-placeholder {
+            min-height: 200px;
+            border: 3px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.25rem;
+        }
+        
+        .empty-canvas {
+            min-height: 400px;
+            border: 3px dashed #dee2e6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #6c757d;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            border: none;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: none;
+            border-color: var(--primary-color);
+        }
+        
+        /* Block type specific styles */
+        .block-hero-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            text-align: center;
+        }
+        
+        .block-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+        
+        .block-header {
+            background: #1e293b;
+            color: white;
+            padding: 1rem;
+        }
+        
+        .block-footer {
+            background: #334155;
+            color: white;
+            padding: 2rem 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <!-- Header -->
+    <div class="builder-header">
+        <div class="d-flex align-items-center">
+            <h4 class="mb-0 me-3">
+                <i class="bi bi-brush"></i> Page Builder
+            </h4>
+            <span class="badge bg-secondary">{{ page.title }}</span>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-light btn-sm" onclick="previewPage()">
+                <i class="bi bi-eye"></i> Preview
+            </button>
+            <button class="btn btn-outline-light btn-sm" onclick="showVersions()">
+                <i class="bi bi-clock-history"></i> Versions
+            </button>
+            <button class="btn btn-success btn-sm" onclick="savePageBlocks()">
+                <i class="bi bi-save"></i> Save Changes
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="publishPage()">
+                <i class="bi bi-cloud-upload"></i> Publish
+            </button>
+            <a href="{{ path('admin_pages') }}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-x"></i> Exit
+            </a>
+        </div>
+    </div>
+
+    <div class="builder-container">
+        <!-- Sidebar -->
+        <div class="builder-sidebar">
+            <!-- Tabs -->
+            <ul class="nav nav-tabs p-3 pb-0" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#forms-tab">
+                        Forms
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#layout-tab">
+                        Layout
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- Forms Tab -->
+                <div class="tab-pane fade show active" id="forms-tab">
+                    <div class="block-palette">
+                        <h6 class="text-muted mb-3">FORM COMPONENTS</h6>
+                        
+                        <div class="block-item" data-block-type="contact_form">
+                            <i class="bi bi-envelope"></i>
+                            <div class="fw-bold">Contact Form</div>
+                            <small class="text-muted">Name, email, phone, message</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="demo_request_form">
+                            <i class="bi bi-calendar-check"></i>
+                            <div class="fw-bold">Demo Request</div>
+                            <small class="text-muted">Schedule a car demo</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="newsletter_form">
+                            <i class="bi bi-newspaper"></i>
+                            <div class="fw-bold">Newsletter</div>
+                            <small class="text-muted">Email subscription</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Layout Tab -->
+                <div class="tab-pane fade" id="layout-tab">
+                    <div class="block-palette">
+                        <h6 class="text-muted mb-3">LAYOUT COMPONENTS</h6>
+                        
+                        <div class="block-item" data-block-type="header">
+                            <i class="bi bi-layout-text-window"></i>
+                            <div class="fw-bold">Header</div>
+                            <small class="text-muted">Logo & navigation</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="hero_banner">
+                            <i class="bi bi-image"></i>
+                            <div class="fw-bold">Hero Banner</div>
+                            <small class="text-muted">Car showcase with CTA</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="gallery">
+                            <i class="bi bi-images"></i>
+                            <div class="fw-bold">Car Gallery</div>
+                            <small class="text-muted">Multiple car images</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="text">
+                            <i class="bi bi-text-paragraph"></i>
+                            <div class="fw-bold">Text Block</div>
+                            <small class="text-muted">Rich text content</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="image">
+                            <i class="bi bi-image-fill"></i>
+                            <div class="fw-bold">Single Image</div>
+                            <small class="text-muted">Car image with caption</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="button">
+                            <i class="bi bi-cursor-fill"></i>
+                            <div class="fw-bold">Button</div>
+                            <small class="text-muted">Call-to-action button</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="spacer">
+                            <i class="bi bi-distribute-vertical"></i>
+                            <div class="fw-bold">Spacer</div>
+                            <small class="text-muted">Add vertical space</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="divider">
+                            <i class="bi bi-hr"></i>
+                            <div class="fw-bold">Divider</div>
+                            <small class="text-muted">Horizontal line</small>
+                        </div>
+                        
+                        <div class="block-item" data-block-type="footer">
+                            <i class="bi bi-layout-text-window-reverse"></i>
+                            <div class="fw-bold">Footer</div>
+                            <small class="text-muted">Company info & links</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas -->
+        <div class="builder-canvas">
+            <div class="builder-canvas-inner">
+                <div id="canvas-container">
+                    <div class="empty-canvas">
+                        <div>
+                            <i class="bi bi-plus-circle" style="font-size: 3rem;"></i>
+                            <h5 class="mt-3">Start Building Your Page</h5>
+                            <p>Drag and drop components from the sidebar to get started</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Block Settings Modal -->
+    <div class="modal fade" id="blockSettingsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Block Settings</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="blockSettingsContent">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveBlockSettings()">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Pass page data as global variables before loading page-builder.js
+        window.pageId = {{ page.id }};
+        window.pageSlug = '{{ page.slug }}';
+        
+        // Preload existing blocks data
+        window.existingBlocks = [
+            {% for block in page.pageBlocks %}
+            {
+                id: {{ block.id }},
+                type: '{{ block.blockType }}',
+                data: {{ block.blockData|json_encode|raw }},
+                position: {{ block.position }},
+                isVisible: {{ block.isVisible ? 'true' : 'false' }},
+                customClass: {{ block.customClass ? '"' ~ block.customClass ~ '"' : 'null' }},
+                customId: {{ block.customId ? '"' ~ block.customId ~ '"' : 'null' }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+    </script>
+    
+    <!-- Load page builder after setting global variables -->
+    <script src="{{ asset('js/page-builder.js') }}"></script>
+    
+    <script>
+        // Initialize after everything is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing page builder with', window.existingBlocks.length, 'existing blocks');
+            initializePageBuilder();
+            
+            // Load existing blocks if any
+            if (window.existingBlocks && window.existingBlocks.length > 0) {
+                const canvasContainer = document.getElementById('canvas-container');
+                canvasContainer.innerHTML = ''; // Clear empty state
+                
+                // Sort blocks by position
+                window.existingBlocks.sort((a, b) => a.position - b.position);
+                
+                // Add each block to canvas
+                window.existingBlocks.forEach(block => {
+                    pageBlocks.push(block); // Add to pageBlocks array
+                    const blockElement = createBlockElement(block.type, block);
+                    canvasContainer.appendChild(blockElement);
+                });
+                
+                console.log('Loaded', pageBlocks.length, 'blocks');
+            }
+        });
+    </script>
+{% endblock %}
