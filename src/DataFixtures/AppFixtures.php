@@ -31,6 +31,16 @@ class AppFixtures extends Fixture
         $admin->setPassword($hashedPassword);
         $manager->persist($admin);
 
+
+        $admin = new User();
+        $admin->setEmail('admin@gmail.com');
+        $admin->setFirstName('Admin');
+        $admin->setLastName('User');
+        $admin->setRoles(['ROLE_ADMIN']);
+        $hashedPassword = $this->passwordHasher->hashPassword($admin, 'admin@gmail.com');
+        $admin->setPassword($hashedPassword);
+        $manager->persist($admin);
+
         // Create Editor User
         $editor = new User();
         $editor->setEmail('editor@carpagebuilder.com');

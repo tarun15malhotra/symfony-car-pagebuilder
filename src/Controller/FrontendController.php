@@ -24,6 +24,8 @@ class FrontendController extends AbstractController
     public function page(string $slug, PageRepository $pageRepository): Response
     {
         $page = $pageRepository->findBySlug($slug);
+        //dump($page);
+        //dd($page); 
         
         if (!$page || !$page->isPublished()) {
             throw $this->createNotFoundException('Page not found');
